@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <title>Бики та корови</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            background-color: #f0f7f4;
+            color: #1f2933;
+            max-width: 520px;
+            margin: 40px auto;
+            padding: 20px;
+        }
+        .card {
+            background: #ffffff;
+            padding: 24px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+        h1 { margin-top: 0; font-size: 24px; }
+        form { display: flex; gap: 10px; margin: 16px 0; }
+        input[type="text"] {
+            flex: 1;
+            padding: 10px;
+            font-size: 18px;
+            letter-spacing: 3px;
+            border: 1px solid #cbd2d9;
+            border-radius: 6px;
+        }
+        button, .btn-link {
+            padding: 10px 16px;
+            background: #2f855a;
+            color: #fff;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+        }
+        button:hover, .btn-link:hover { background: #276749; }
+        .error { color: #c53030; margin-bottom: 10px; }
+        .win {
+            background: #e6fffa;
+            border: 1px solid #38b2ac;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 16px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            border-bottom: 1px solid #e4e7eb;
+            padding: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>Бики та корови</h1>
+        <p>Вгадай 4-значне число з різними цифрами (перша не 0).</p>
+
+        {% if won %}
+            <div class="win">
+                <strong>Перемога!</strong> Ти вгадав число <b>{{ secret }}</b> за {{ attempts|length }} спроб(и).
+            </div>
+        {% else %}
+            <form method="post">
+                {% csrf_token %}
+                <input type="text" name="guess" maxlength="4" placeholder="1234" autocomplete="off" autofocus required>
+                <button type="submit">Перевірити</button>
+            </form>
+        {% endif %}
+
+        {% if error %}
+            <div class="error">{{ error }}</div>
+        {% endif %}
+
+        <a class="btn-link" href="{% url 'new_game' %}">Нова гра</a>
+
+        {% if attempts %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Число</th>
+                        <th>Бики</th>
+                        <th>Корови</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in attempts reversed %}
+                        <tr>
+                            <td>{{ item.number }}</td>
+                            <td><b>{{ item.guess }}</b></td>
+                            <td>{{ item.bulls }}</td>
+                            <td>{{ item.cows }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% endif %}
+    </div>
+</body>
+</html>
